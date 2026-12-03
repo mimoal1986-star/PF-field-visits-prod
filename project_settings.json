@@ -3410,6 +3410,24 @@
       "fio_om": "",
       "added_at": "2026-11-26T09:01:01.957285",
       "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Avito",
+      "wave_name": "2026.11_Avito_Лидогенерация",
+      "project_code": "RU00.086.02.1383SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-03T09:23:10.474863",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "ВТБ Банк (АССО)",
+      "wave_name": "2026.11_ВТБ (аудит)",
+      "project_code": "RU00.463.02.0085SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-03T09:23:10.475108",
+      "added_by": "unknown_user"
     }
   ],
   "included_projects": [
@@ -6952,8 +6970,24 @@
       "project_code": "RU00.054.01.0258KER26",
       "timestamp": "2026-11-26T09:01:01.957400",
       "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Avito",
+      "wave_name": "2026.11_Avito_Лидогенерация",
+      "project_code": "RU00.086.02.1383SVZ26",
+      "timestamp": "2026-12-03T09:23:10.474990",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "ВТБ Банк (АССО)",
+      "wave_name": "2026.11_ВТБ (аудит)",
+      "project_code": "RU00.463.02.0085SVZ26",
+      "timestamp": "2026-12-03T09:23:10.475174",
+      "user": "unknown_user"
     }
   ],
-  "last_updated": "2026-11-26T09:01:01.957405",
+  "last_updated": "2026-12-03T09:23:10.475179",
   "version": "1.0"
 }
