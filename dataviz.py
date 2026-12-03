@@ -680,10 +680,10 @@ class DataVisualizer:
                     project_data.loc[mask, 'План проекта, шт.'] * 100
                 ).round(1)
         
-        # 3. Отклонение от плана на сегодня, шт.
-        if 'Отклонение от плана на сегодня, шт.' not in project_data.columns:
+        # 3. Отклонение на дату, шт.
+        if 'Отклонение на дату, шт.' not in project_data.columns:
             if 'Факт проекта, шт.' in project_data.columns and 'План на дату, шт.' in project_data.columns:
-                project_data['Отклонение от плана на сегодня, шт.'] = (
+                project_data['Отклонение на дату, шт.'] = (
                     project_data['Факт проекта, шт.'] - project_data['План на дату, шт.']
                 ).round(1)
 
@@ -776,11 +776,13 @@ class DataVisualizer:
         # KPI
         st.markdown("### 📊 Ключевые показатели")
         
-        col_kpi1, col_kpi2, col_kpi3, col_checkbox1, col_checkbox2 = st.columns([1, 1, 1, 0.35, 0.35])
+        col_kpi1, col_kpi2, col_kpi3, col_checkbox1, col_checkbox2, col_checkbox3 = st.columns([1, 1, 1, 0.35, 0.35, 0.45])
         with col_checkbox1:
             include_prodata = st.checkbox("📊 Продата", key="planfact_include_prodata")
         with col_checkbox2:
             include_prodlenie = st.checkbox("🔄 Продление", key="planfact_include_prodlenie")
+        with col_checkbox3:
+            extended_report = st.checkbox("📋 Расширенный отчет", key="planfact_extended_report")
         
         prodata_df = st.session_state.cleaned_data.get('prodata_processed', None)
         
@@ -812,7 +814,7 @@ class DataVisualizer:
             plan_date_total += prodata_plan_date_total
             fact_date_total += prodata_fact_date_total
         
-        # Отклонение от плана на сегодня, шт (Факт проекта - План на дату)
+        # Отклонение на дату, шт. (Факт проекта - План на дату)
         deviation = fact_total - plan_date_total
         
         # Проценты
@@ -842,7 +844,7 @@ class DataVisualizer:
         # РЯД 2: Отклонение, Факт поручено, Прогноз ВП, %
         col4, col5, col6 = st.columns(3)
         with col4:
-            st.metric("📉 Отклонение от плана на сегодня, шт", f"{deviation:+,.0f}")
+            st.metric("📉 Отклонение на дату, шт.", f"{deviation:+,.0f}")
         with col5:
             st.metric("📋 Факт поручено, шт", f"{assigned_total:,.0f}")
         with col6:
@@ -899,12 +901,166 @@ class DataVisualizer:
         ]
         
         # Добавляем всегда показываемые колонки, если они есть в данных
-        for col in always_show:
-            if col in project_data.columns:
-                display_cols.append(col)
+        # Колонки-группы: только то, что выбрано чек-боксами «Детализация»
+        group_cols_ordered = [c for c in display_cols if c in project_data.columns]
+
+        # Краткий отчёт: 8 метрик
+        brief_metrics = [
+            'План проекта, шт.',
+            'Факт проекта, шт.',
+            'Дата финиша',
+            'Факт ВП, %',
+            'Отклонение на дату, шт.',
+            'Прогноз ВП, %',
+            'Оплата план средн., руб.',
+            'Оплата факт средн., руб.',
+        ]
+
+        # Расширенный отчёт: 22 метрики
+        extended_metrics = [
+            'План проекта, шт.',
+            'Факт проекта, шт.',
+            'Дата старта',
+            'Дата финиша',
+            'Длительность',
+            'Дней до конца проекта',
+            'План на дату, шт.',
+            'Отклонение на дату, шт.',
+            'Ср. план на день для 100% плана',
+            '△План/Факт проекта, шт',
+            'Факт ВП, %',
+            'Прогноз ВП, %',
+            'Прогноз, шт.',
+            'Факт проекта_поручено, шт.',
+            'Факт проекта_не_поручено, шт.',
+            'Оплата план средн., руб.',
+            'Оплата факт средн., руб.',
+            'Оплата поручено средн., руб.',
+            'Кол-во RS',
+            'Кол-во анкет на 1 RS, шт.',
+            'Кол-во ТП',
+            'Кол-во анкет на 1 ТП, шт.',
+        ]
+
+        # Заглушки для колонок, которых нет в данных (пишутся в project_data → попадут в Excel)
+        if 'Кол-во RS' not in project_data.columns:
+            project_data['Кол-во RS'] = ''
+        if 'Кол-во анкет на 1 RS, шт.' not in project_data.columns:
+            project_data['Кол-во анкет на 1 RS, шт.'] = ''
+        if 'Кол-во ТП' not in project_data.columns:
+            project_data['Кол-во ТП'] = '—'
+        if 'Кол-во анкет на 1 ТП, шт.' not in project_data.columns:
+            project_data['Кол-во анкет на 1 ТП, шт.'] = '—'
+
+        metric_cols = extended_metrics if extended_report else brief_metrics
+
+        final_cols = group_cols_ordered + [
+            c for c in metric_cols
+            if c in project_data.columns and c not in group_cols_ordered
+        ]
+
+        # ============================================
+        # СВЕТОФОР ПО «Прогноз ВП, %» (краткий и расширенный)
+        # ============================================
+        styled_df = project_data[final_cols].copy()
+
+        # Даты → строка YYYY-MM-DD
+        for date_col in ['Дата старта', 'Дата финиша']:
+            if date_col in styled_df.columns:
+                styled_df[date_col] = pd.to_datetime(styled_df[date_col], errors='coerce').dt.strftime('%Y-%m-%d')
+
+        # Источник для утилизации (в таблицу не выводим)
+        if 'Утилизация тайминга, %' in project_data.columns:
+            util_series = project_data['Утилизация тайминга, %']
+        else:
+            util_series = pd.Series([None] * len(project_data), index=project_data.index)
+
+        def _pareto_red_indices(deviation_series, threshold=0.8):
+            """Индексы строк, дающих threshold от суммы отрицательных отклонений."""
+            s = pd.to_numeric(deviation_series, errors='coerce')
+            neg = s[s < 0].abs()
+            if neg.empty:
+                return set()
+            total = neg.sum()
+            if total <= 0:
+                return set()
+            neg_sorted = neg.sort_values(ascending=False)
+            cumsum = neg_sorted.cumsum()
+            cutoff = total * threshold
+            selected = cumsum[cumsum <= cutoff].index
+            if len(selected) < len(cumsum):
+                selected = selected.union([cumsum.index[len(selected)]])
+            return set(selected)
+
+        def _color_forecast(vp_value, util_value):
+            try:
+                if pd.isna(util_value) or pd.isna(vp_value):
+                    return ''
+                util = float(util_value)
+                vp = float(vp_value)
+            except (TypeError, ValueError):
+                return ''
+            if util < 25:
+                return ''
+            if 25 <= util < 50:
+                return 'color: #D4A017' if vp < 50 else ''
+            if 50 <= util < 75:
+                return 'color: #E8630A' if vp < 75 else ''
+            if 75 <= util < 100:
+                return 'color: #B33A1A' if vp < 97 else ''
+            if util >= 100:
+                return 'color: #2E7D32' if vp >= 100 else 'color: #FF0000'
+            return ''
+
+        styler = styled_df.style
+
+        if 'Прогноз ВП, %' in styled_df.columns:
+            colors = []
+            for idx in styled_df.index:
+                vp = styled_df.at[idx, 'Прогноз ВП, %']
+                util = util_series.at[idx] if idx in util_series.index else None
+                colors.append(_color_forecast(vp, util))
+
+            styler = styler.apply(
+                lambda _: colors,
+                subset=['Прогноз ВП, %'],
+                axis=0
+            )
+
         
-        existing_display = [c for c in display_cols if c in project_data.columns]
-        st.dataframe(project_data[existing_display], use_container_width=True, hide_index=True)
+        # ============================================
+        # СВЕТОФОР ПАРЕТО ПО «Отклонение на дату, шт.»
+        # ============================================
+        if 'Отклонение на дату, шт.' in styled_df.columns:
+            pareto_idx = _pareto_red_indices(styled_df['Отклонение на дату, шт.'])
+            pareto_colors = [
+                'color: #FF0000' if idx in pareto_idx else ''
+                for idx in styled_df.index
+            ]
+            styler = styler.apply(
+                lambda _: pareto_colors,
+                subset=['Отклонение на дату, шт.'],
+                axis=0
+            )
+
+        # Форматирование чисел
+        format_dict = {}
+        for c in ['Факт ВП, %', 'Прогноз ВП, %', 'План/Факт проекта,%', 'План/Факт на дату,%',
+                  '△План/Факт проекта, %', '△План/Факт на дату, %', 'Оплата факт/план средн., %']:
+            if c in styled_df.columns:
+                format_dict[c] = '{:.1f}'
+        for c in ['План проекта, шт.', 'Факт проекта, шт.', 'План на дату, шт.', 'Факт на дату, шт.',
+                  'Прогноз, шт.', 'Факт проекта_поручено, шт.', 'Факт проекта_не_поручено, шт.',
+                  'Отклонение на дату, шт.', '△План/Факт проекта, шт', 'Ср. план на день для 100% плана']:
+            if c in styled_df.columns:
+                format_dict[c] = '{:.0f}'
+        for c in ['Оплата план средн., руб.', 'Оплата факт средн., руб.', 'Оплата поручено средн., руб.']:
+            if c in styled_df.columns:
+                format_dict[c] = '{:.2f}'
+
+        styler = styler.format(format_dict, na_rep='')
+
+        st.dataframe(styler, use_container_width=True, hide_index=True)
 
 
         # Удаляем лишние колонки перед выгрузкой
@@ -941,7 +1097,7 @@ class DataVisualizer:
             'Дней до конца проекта',
             'Прогноз, шт',
             'Прогноз ВП, %',
-            'Отклонение от плана на сегодня, шт.',
+            'Отклонение на дату, шт.',
             'Ср. план на день для 100% плана',
             'Оплата план',
             'Оплата план средн., руб.',
@@ -970,6 +1126,113 @@ class DataVisualizer:
             use_container_width=True,
             key="download_brief_planfact" 
         )
+
+        # ============================================
+        # СВОДНЫЕ ТАБЛИЦЫ DSM / ASM (внизу вкладки ПФ проекты)
+        # Строятся по display_data (с учётом фильтров вкладки)
+        # ============================================
+        st.markdown("---")
+        st.subheader("📊 Сводка по DSM и ASM")
+
+        summary_metrics = [
+            'План проекта, шт.',
+            'Факт проекта, шт.',
+            'Факт ВП, %',
+            'Отклонение на дату, шт.',
+            'Прогноз ВП, %',
+        ]
+
+        def build_summary(df, group_col, label):
+            """Строит сводную таблицу по group_col с 5 метриками."""
+            if df is None or df.empty or group_col not in df.columns:
+                return pd.DataFrame(columns=[label] + summary_metrics)
+
+            df_local = df.copy()
+            # Пустые DSM/ASM → '(не указано)'
+            df_local[group_col] = df_local[group_col].fillna('(не указано)')
+
+            agg_dict = {}
+            if 'План проекта, шт.' in df_local.columns:
+                agg_dict['План проекта, шт.'] = 'sum'
+            if 'Факт проекта, шт.' in df_local.columns:
+                agg_dict['Факт проекта, шт.'] = 'sum'
+            if 'План на дату, шт.' in df_local.columns:
+                agg_dict['План на дату, шт.'] = 'sum'
+            if 'Прогноз, шт.' in df_local.columns:
+                agg_dict['Прогноз, шт.'] = 'sum'
+
+            if not agg_dict:
+                return pd.DataFrame(columns=[label] + summary_metrics)
+
+            grouped = df_local.groupby(group_col).agg(agg_dict).reset_index()
+
+            grouped['Факт ВП, %'] = 0.0
+            if 'Факт проекта, шт.' in grouped.columns and 'План проекта, шт.' in grouped.columns:
+                mask = grouped['План проекта, шт.'] > 0
+                grouped.loc[mask, 'Факт ВП, %'] = (
+                    grouped.loc[mask, 'Факт проекта, шт.'] /
+                    grouped.loc[mask, 'План проекта, шт.'] * 100
+                ).round(1)
+
+            grouped['Отклонение на дату, шт.'] = 0.0
+            if 'Факт проекта, шт.' in grouped.columns and 'План на дату, шт.' in grouped.columns:
+                grouped['Отклонение на дату, шт.'] = (
+                    grouped['Факт проекта, шт.'] - grouped['План на дату, шт.']
+                ).round(1)
+
+            grouped['Прогноз ВП, %'] = 0.0
+            if 'Прогноз, шт.' in grouped.columns and 'План проекта, шт.' in grouped.columns:
+                mask = grouped['План проекта, шт.'] > 0
+                grouped.loc[mask, 'Прогноз ВП, %'] = (
+                    grouped.loc[mask, 'Прогноз, шт.'] /
+                    grouped.loc[mask, 'План проекта, шт.'] * 100
+                ).round(1)
+
+            grouped = grouped.rename(columns={group_col: label})
+            grouped = grouped.sort_values(label).reset_index(drop=True)
+
+            result_cols = [label] + [c for c in summary_metrics if c in grouped.columns]
+            return grouped[result_cols]
+
+        col_dsm, col_asm = st.columns(2)
+
+        with col_dsm:
+            st.markdown("**DSM**")
+            dsm_summary = build_summary(display_data, 'DSM', 'DSM')
+            if not dsm_summary.empty:
+                st.dataframe(
+                    dsm_summary,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        'План проекта, шт.': st.column_config.NumberColumn('План проекта, шт.', format="%.0f"),
+                        'Факт проекта, шт.': st.column_config.NumberColumn('Факт проекта, шт.', format="%.0f"),
+                        'Факт ВП, %': st.column_config.NumberColumn('Факт ВП, %', format="%.1f%%"),
+                        'Отклонение на дату, шт.': st.column_config.NumberColumn('Отклонение на дату, шт.', format="%.0f"),
+                        'Прогноз ВП, %': st.column_config.NumberColumn('Прогноз ВП, %', format="%.1f%%"),
+                    }
+                )
+            else:
+                st.info("Нет данных по DSM")
+
+        with col_asm:
+            st.markdown("**ASM**")
+            asm_summary = build_summary(display_data, 'ASM', 'ASM')
+            if not asm_summary.empty:
+                st.dataframe(
+                    asm_summary,
+                    use_container_width=True,
+                    hide_index=True,
+                    column_config={
+                        'План проекта, шт.': st.column_config.NumberColumn('План проекта, шт.', format="%.0f"),
+                        'Факт проекта, шт.': st.column_config.NumberColumn('Факт проекта, шт.', format="%.0f"),
+                        'Факт ВП, %': st.column_config.NumberColumn('Факт ВП, %', format="%.1f%%"),
+                        'Отклонение на дату, шт.': st.column_config.NumberColumn('Отклонение на дату, шт.', format="%.0f"),
+                        'Прогноз ВП, %': st.column_config.NumberColumn('Прогноз ВП, %', format="%.1f%%"),
+                    }
+                )
+            else:
+                st.info("Нет данных по ASM")
 
     def create_region_summary(self, df):
         """
@@ -1374,10 +1637,10 @@ class DataVisualizer:
                     region_data.loc[mask, 'План проекта, шт.'] * 100
                 ).round(1)
         
-        # 3. Отклонение от плана на сегодня, шт. = Факт проекта, шт. - План на дату, шт.
-        if 'Отклонение от плана на сегодня, шт.' not in region_data.columns:
+        # 3. Отклонение на дату, шт. = Факт проекта, шт. - План на дату, шт.
+        if 'Отклонение на дату, шт.' not in region_data.columns:
             if 'Факт проекта, шт.' in region_data.columns and 'План на дату, шт.' in region_data.columns:
-                region_data['Отклонение от плана на сегодня, шт.'] = (
+                region_data['Отклонение на дату, шт.'] = (
                     region_data['Факт проекта, шт.'] - region_data['План на дату, шт.']
                 ).round(1)
 
@@ -1489,11 +1752,13 @@ class DataVisualizer:
         # KPI
         st.markdown("### 📊 Ключевые показатели")
         
-        col_kpi1, col_kpi2, col_kpi3, col_checkbox1, col_checkbox2 = st.columns([1, 1, 1, 0.35, 0.35])
+        col_kpi1, col_kpi2, col_kpi3, col_checkbox1, col_checkbox2, col_checkbox3 = st.columns([1, 1, 1, 0.35, 0.35, 0.45])
         with col_checkbox1:
             include_prodata = st.checkbox("📊 Продата", key="region_include_prodata")
         with col_checkbox2:
             include_prodlenie = st.checkbox("🔄 Продление", key="region_include_prodlenie")
+        with col_checkbox3:
+            extended_report = st.checkbox("📋 Расширенный отчет", key="region_extended_report")
         
         prodata_df = st.session_state.cleaned_data.get('prodata_processed', None)
         
@@ -1525,7 +1790,7 @@ class DataVisualizer:
             plan_date_total += prodata_plan_date_total
             fact_date_total += prodata_fact_date_total
         
-        # Отклонение от плана на сегодня, шт (Факт проекта - План на дату)
+        # Отклонение на дату, шт. (Факт проекта - План на дату)
         deviation = fact_total - plan_date_total
         
         # Проценты
@@ -1555,7 +1820,7 @@ class DataVisualizer:
         # РЯД 2: Отклонение, Факт поручено, Прогноз ВП, %
         col4, col5, col6 = st.columns(3)
         with col4:
-            st.metric("📉 Отклонение от плана на сегодня, шт", f"{deviation:+,.0f}")
+            st.metric("📉 Отклонение на дату, шт.", f"{deviation:+,.0f}")
         with col5:
             st.metric("📋 Факт поручено, шт", f"{assigned_total:,.0f}")
         with col6:
@@ -1610,17 +1875,77 @@ class DataVisualizer:
             'Факт проекта_не_поручено, шт.' 
         ]
         
-        for col in always_show:
-            if col in region_data.columns:
-                display_cols.append(col)
-        
-        existing_display = [c for c in display_cols if c in region_data.columns]
-        
+        # Колонки-группы: только то, что выбрано чек-боксами «Детализация»
+        group_cols_ordered = [c for c in display_cols if c in region_data.columns]
+
         # Преобразуем коды регионов в названия
         if 'Регион' in region_data.columns:
             region_data['Регион'] = region_data['Регион'].apply(self._get_long_region)
-        
-        st.dataframe(region_data[existing_display], use_container_width=True, hide_index=True)
+
+        # Краткий отчёт: 8 метрик
+        brief_metrics = [
+            'План проекта, шт.',
+            'Факт проекта, шт.',
+            'Дата финиша',
+            'Факт ВП, %',
+            'Отклонение на дату, шт.',
+            'Прогноз ВП, %',
+            'Оплата план средн., руб.',
+            'Оплата факт средн., руб.',
+        ]
+
+        # Расширенный отчёт: 22 метрики
+        extended_metrics = [
+            'План проекта, шт.',
+            'Факт проекта, шт.',
+            'Дата старта',
+            'Дата финиша',
+            'Длительность',
+            'Дней до конца проекта',
+            'План на дату, шт.',
+            'Отклонение на дату, шт.',
+            'Ср. план на день для 100% плана',
+            '△План/Факт проекта, шт',
+            'Факт ВП, %',
+            'Прогноз ВП, %',
+            'Прогноз, шт.',
+            'Факт проекта_поручено, шт.',
+            'Факт проекта_не_поручено, шт.',
+            'Оплата план средн., руб.',
+            'Оплата факт средн., руб.',
+            'Оплата поручено средн., руб.',
+            'Кол-во RS',
+            'Кол-во анкет на 1 RS, шт.',
+            'Кол-во ТП',
+            'Кол-во анкет на 1 ТП, шт.',
+        ]
+
+        # Заглушки (пишутся в region_data → попадут в Excel)
+        if 'Кол-во RS' not in region_data.columns:
+            region_data['Кол-во RS'] = ''
+        if 'Кол-во анкет на 1 RS, шт.' not in region_data.columns:
+            region_data['Кол-во анкет на 1 RS, шт.'] = ''
+        if 'Кол-во ТП' not in region_data.columns:
+            region_data['Кол-во ТП'] = '—'
+        if 'Кол-во анкет на 1 ТП, шт.' not in region_data.columns:
+            region_data['Кол-во анкет на 1 ТП, шт.'] = '—'
+
+        metric_cols = extended_metrics if extended_report else brief_metrics
+
+        final_cols = group_cols_ordered + [
+            c for c in metric_cols
+            if c in region_data.columns and c not in group_cols_ordered
+        ]
+
+        st.dataframe(
+            region_data[final_cols],
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                'Дата старта': st.column_config.DateColumn('Дата старта', format='YYYY-MM-DD'),
+                'Дата финиша': st.column_config.DateColumn('Дата финиша', format='YYYY-MM-DD'),
+            }
+        )
         
         # Удаляем лишние колонки перед выгрузкой
         cols_to_drop = ['Оплата_поручено']
@@ -1656,7 +1981,7 @@ class DataVisualizer:
             'Дней до конца проекта',
             'Прогноз, шт',
             'Прогноз ВП, %',
-            'Отклонение от плана на сегодня, шт.',
+            'Отклонение на дату, шт.',
             'Ср. план на день для 100% плана',
             'Оплата план',
             'Оплата план средн., руб.',
@@ -2017,10 +2342,10 @@ class DataVisualizer:
                     dsm_data.loc[mask, 'План проекта, шт.'] * 100
                 ).round(1)
         
-        # 3. Отклонение от плана на сегодня, шт. = Факт проекта, шт. - План на дату, шт.
-        if 'Отклонение от плана на сегодня, шт.' not in dsm_data.columns:
+        # 3. Отклонение на дату, шт. = Факт проекта, шт. - План на дату, шт.
+        if 'Отклонение на дату, шт.' not in dsm_data.columns:
             if 'Факт проекта, шт.' in dsm_data.columns and 'План на дату, шт.' in dsm_data.columns:
-                dsm_data['Отклонение от плана на сегодня, шт.'] = (
+                dsm_data['Отклонение на дату, шт.'] = (
                     dsm_data['Факт проекта, шт.'] - dsm_data['План на дату, шт.']
                 ).round(1)
 
@@ -2135,11 +2460,13 @@ class DataVisualizer:
         # KPI
         st.markdown("### 📊 Ключевые показатели")
         
-        col_kpi1, col_kpi2, col_kpi3, col_checkbox1, col_checkbox2 = st.columns([1, 1, 1, 0.35, 0.35])
+        col_kpi1, col_kpi2, col_kpi3, col_checkbox1, col_checkbox2, col_checkbox3 = st.columns([1, 1, 1, 0.35, 0.35, 0.45])
         with col_checkbox1:
             include_prodata = st.checkbox("📊 Продата", key="dsm_include_prodata")
         with col_checkbox2:
             include_prodlenie = st.checkbox("🔄 Продление", key="dsm_include_prodlenie")
+        with col_checkbox3:
+            extended_report = st.checkbox("📋 Расширенный отчет", key="dsm_extended_report")
         
         prodata_df = st.session_state.cleaned_data.get('prodata_processed', None)
         
@@ -2171,7 +2498,7 @@ class DataVisualizer:
             plan_date_total += prodata_plan_date_total
             fact_date_total += prodata_fact_date_total
         
-        # Отклонение от плана на сегодня, шт (Факт проекта - План на дату)
+        # Отклонение на дату, шт. (Факт проекта - План на дату)
         deviation = fact_total - plan_date_total
         
         # Проценты
@@ -2200,7 +2527,7 @@ class DataVisualizer:
         # РЯД 2: Отклонение, Факт поручено, Прогноз ВП, %
         col4, col5, col6 = st.columns(3)
         with col4:
-            st.metric("📉 Отклонение от плана на сегодня, шт", f"{deviation:+,.0f}")
+            st.metric("📉 Отклонение на дату, шт.", f"{deviation:+,.0f}")
         with col5:
             st.metric("📋 Факт поручено, шт", f"{assigned_total:,.0f}")
         with col6:
@@ -2255,13 +2582,73 @@ class DataVisualizer:
             'Факт проекта_не_поручено, шт.' 
         ]
         
-        for col in always_show:
-            if col in dsm_data.columns:
-                display_cols.append(col)
-        
-        existing_display = [c for c in display_cols if c in dsm_data.columns]
-        
-        st.dataframe(dsm_data[existing_display], use_container_width=True, hide_index=True)
+        # Колонки-группы: только то, что выбрано чек-боксами «Детализация»
+        group_cols_ordered = [c for c in display_cols if c in dsm_data.columns]
+
+        # Краткий отчёт: 8 метрик
+        brief_metrics = [
+            'План проекта, шт.',
+            'Факт проекта, шт.',
+            'Дата финиша',
+            'Факт ВП, %',
+            'Отклонение на дату, шт.',
+            'Прогноз ВП, %',
+            'Оплата план средн., руб.',
+            'Оплата факт средн., руб.',
+        ]
+
+        # Расширенный отчёт: 22 метрики
+        extended_metrics = [
+            'План проекта, шт.',
+            'Факт проекта, шт.',
+            'Дата старта',
+            'Дата финиша',
+            'Длительность',
+            'Дней до конца проекта',
+            'План на дату, шт.',
+            'Отклонение на дату, шт.',
+            'Ср. план на день для 100% плана',
+            '△План/Факт проекта, шт',
+            'Факт ВП, %',
+            'Прогноз ВП, %',
+            'Прогноз, шт.',
+            'Факт проекта_поручено, шт.',
+            'Факт проекта_не_поручено, шт.',
+            'Оплата план средн., руб.',
+            'Оплата факт средн., руб.',
+            'Оплата поручено средн., руб.',
+            'Кол-во RS',
+            'Кол-во анкет на 1 RS, шт.',
+            'Кол-во ТП',
+            'Кол-во анкет на 1 ТП, шт.',
+        ]
+
+        # Заглушки (пишутся в dsm_data → попадут в Excel)
+        if 'Кол-во RS' not in dsm_data.columns:
+            dsm_data['Кол-во RS'] = ''
+        if 'Кол-во анкет на 1 RS, шт.' not in dsm_data.columns:
+            dsm_data['Кол-во анкет на 1 RS, шт.'] = ''
+        if 'Кол-во ТП' not in dsm_data.columns:
+            dsm_data['Кол-во ТП'] = '—'
+        if 'Кол-во анкет на 1 ТП, шт.' not in dsm_data.columns:
+            dsm_data['Кол-во анкет на 1 ТП, шт.'] = '—'
+
+        metric_cols = extended_metrics if extended_report else brief_metrics
+
+        final_cols = group_cols_ordered + [
+            c for c in metric_cols
+            if c in dsm_data.columns and c not in group_cols_ordered
+        ]
+
+        st.dataframe(
+            dsm_data[final_cols],
+            use_container_width=True,
+            hide_index=True,
+            column_config={
+                'Дата старта': st.column_config.DateColumn('Дата старта', format='YYYY-MM-DD'),
+                'Дата финиша': st.column_config.DateColumn('Дата финиша', format='YYYY-MM-DD'),
+            }
+        )
 
         # Удаляем лишние колонки перед выгрузкой
         cols_to_drop = ['Оплата_поручено']
@@ -2297,7 +2684,7 @@ class DataVisualizer:
             'Дней до конца проекта',
             'Прогноз, шт',
             'Прогноз ВП, %',
-            'Отклонение от плана на сегодня, шт.',
+            'Отклонение на дату, шт.',
             'Ср. план на день для 100% плана',
             'Оплата план',
             'Оплата план средн., руб.',
@@ -2723,9 +3110,9 @@ class DataVisualizer:
             return
         
         # 9. Рассчитываем метрики
-        merged['Отклонение'] = 0.0
+        merged['Отклонение на дату, шт.'] = 0.0
         if 'Факт проекта, шт.' in merged.columns and 'План на дату, шт.' in merged.columns:
-            merged['Отклонение'] = (merged['Факт проекта, шт.'] - merged['План на дату, шт.']).round(1)
+            merged['Отклонение на дату, шт.'] = (merged['Факт проекта, шт.'] - merged['План на дату, шт.']).round(1)
         
         merged['Прогноз ВП, %'] = 0.0
         if 'Прогноз, шт.' in merged.columns and 'План проекта, шт.' in merged.columns:
@@ -2759,7 +3146,7 @@ class DataVisualizer:
                     'План проекта, шт.': 0,
                     'Факт проекта, шт.': 0,
                     'План на сегодня': 0,
-                    'Отклонение': 0.0,
+                    'Отклонение на дату, шт.': 0.0,
                     'Прогноз ВП, %': 0.0,
                     'Факт ВП, %': 0.0,
                     'План продление': 0,
@@ -2772,14 +3159,14 @@ class DataVisualizer:
                 'План проекта, шт.': data_df['План проекта, шт.'].sum() if 'План проекта, шт.' in data_df.columns else 0,
                 'Факт проекта, шт.': data_df['Факт проекта, шт.'].sum() if 'Факт проекта, шт.' in data_df.columns else 0,
                 'План на сегодня': data_df['План на дату, шт.'].sum() if 'План на дату, шт.' in data_df.columns else 0,
-                'Отклонение': 0.0,
+                'Отклонение на дату, шт.': 0.0,
                 'Прогноз ВП, %': 0.0,
                 'Факт ВП, %': 0.0,
                 'План продление': data_df['План продление'].sum() if 'План продление' in data_df.columns else 0,
                 'Факт продление': data_df['Факт продление'].sum() if 'Факт продление' in data_df.columns else 0
             }
             
-            row['Отклонение'] = (row['Факт проекта, шт.'] - row['План на сегодня']).round(1)
+            row['Отклонение на дату, шт.'] = (row['Факт проекта, шт.'] - row['План на сегодня']).round(1)
             
             plan = row['План проекта, шт.']
             if plan > 0:
@@ -2823,7 +3210,7 @@ class DataVisualizer:
                         'План проекта, шт.': row.get('План проекта, шт.', 0),
                         'Факт проекта, шт.': row.get('Факт проекта, шт.', 0),
                         'План на сегодня': row.get('План на дату, шт.', 0),
-                        'Отклонение': row.get('Отклонение', 0),
+                        'Отклонение на дату, шт.': row.get('Отклонение на дату, шт.', 0),
                         'Прогноз ВП, %': row.get('Прогноз ВП, %', 0),
                         'Факт ВП, %': row.get('Факт ВП, %', 0),
                         'План продление': row.get('План продление', 0),
@@ -2879,7 +3266,7 @@ class DataVisualizer:
                 'План проекта, шт.': st.column_config.NumberColumn('План проекта, шт.', format="%.0f"),
                 'Факт проекта, шт.': st.column_config.NumberColumn('Факт проекта, шт.', format="%.0f"),
                 'План на сегодня': st.column_config.NumberColumn('План на сегодня', format="%.0f"),
-                'Отклонение': st.column_config.NumberColumn('Отклонение', format="%.1f"),
+                'Отклонение на дату, шт.': st.column_config.NumberColumn('Отклонение на дату, шт.', format="%.1f"),
                 'Прогноз ВП, %': st.column_config.NumberColumn('Прогноз ВП, %', format="%.1f%%"),
                 'Факт ВП, %': st.column_config.NumberColumn('Факт ВП, %', format="%.1f%%"),
                 'План продление': st.column_config.NumberColumn('План продление', format="%.0f"),
