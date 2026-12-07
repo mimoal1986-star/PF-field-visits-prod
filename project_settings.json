@@ -3419,6 +3419,60 @@
       "fio_om": "",
       "added_at": "2026-12-03T09:23:10.475108",
       "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Avito",
+      "wave_name": "2026.11_Avito_Селлеры",
+      "project_code": "RU00.086.02.1383SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-07T09:39:58.425252",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Avito Почта РФ",
+      "wave_name": "2026.12_Avito Почта РФ",
+      "project_code": "RU00.086.02.1341SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-07T09:39:58.425535",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Beeline_Фотомониторинг",
+      "wave_name": "ноябрь",
+      "project_code": "RU00.109.02.0260SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-07T09:39:58.425723",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Виатрис",
+      "wave_name": "2026_12_Виатрис",
+      "project_code": "RU00.470.02.1131SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-07T09:39:58.425888",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "ГЛАВСТРОЙ",
+      "wave_name": "2026.12 ЖК Баланс",
+      "project_code": "",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-07T09:39:58.426011",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "ГЛАВСТРОЙ",
+      "wave_name": "2026.12_АО Береговой",
+      "project_code": "",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-07T09:39:58.426129",
+      "added_by": "unknown_user"
     }
   ],
   "included_projects": [],
@@ -6974,8 +7028,56 @@
       "project_code": "Мультикод_.404",
       "timestamp": "2026-12-07T09:05:26.663472",
       "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Avito",
+      "wave_name": "2026.11_Avito_Селлеры",
+      "project_code": "RU00.086.02.1383SVZ26",
+      "timestamp": "2026-12-07T09:39:58.425393",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Avito Почта РФ",
+      "wave_name": "2026.12_Avito Почта РФ",
+      "project_code": "RU00.086.02.1341SVZ26",
+      "timestamp": "2026-12-07T09:39:58.425604",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Beeline_Фотомониторинг",
+      "wave_name": "ноябрь",
+      "project_code": "RU00.109.02.0260SVZ26",
+      "timestamp": "2026-12-07T09:39:58.425794",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Виатрис",
+      "wave_name": "2026_12_Виатрис",
+      "project_code": "RU00.470.02.1131SVZ26",
+      "timestamp": "2026-12-07T09:39:58.425938",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "ГЛАВСТРОЙ",
+      "wave_name": "2026.12 ЖК Баланс",
+      "project_code": "",
+      "timestamp": "2026-12-07T09:39:58.426060",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "ГЛАВСТРОЙ",
+      "wave_name": "2026.12_АО Береговой",
+      "project_code": "",
+      "timestamp": "2026-12-07T09:39:58.426174",
+      "user": "unknown_user"
     }
   ],
-  "last_updated": "2026-12-07T09:05:26.663483",
+  "last_updated": "2026-12-07T09:39:58.426178",
   "version": "1.0"
 }
