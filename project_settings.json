@@ -3430,26 +3430,7 @@
       "added_by": "unknown_user"
     }
   ],
-  "included_projects": [
-    {
-      "project_name": "Гротекс",
-      "wave_name": "Гротекс_Реко_06.2026 (04 волна)_УСТМ",
-      "project_code": "Мультикод_.404",
-      "portal": "CXWAY",
-      "fio_om": "",
-      "added_at": "2026-06-11T06:31:16.197538",
-      "added_by": "unknown_user"
-    },
-    {
-      "project_name": "Гротекс",
-      "wave_name": "Гротекс_МП_06.2026 (02 волна)_Сообщение",
-      "project_code": "Мультикод_.404",
-      "portal": "CXWAY",
-      "fio_om": "",
-      "added_at": "2026-06-11T06:31:16.197893",
-      "added_by": "unknown_user"
-    }
-  ],
+  "included_projects": [],
   "history": [
     {
       "action": "add_to_included",
@@ -6986,8 +6967,24 @@
       "project_code": "RU00.463.02.0085SVZ26",
       "timestamp": "2026-12-03T09:23:10.475174",
       "user": "unknown_user"
+    },
+    {
+      "action": "remove_from_included",
+      "project_name": "Гротекс",
+      "wave_name": "Гротекс_Реко_06.2026 (04 волна)_УСТМ",
+      "project_code": "Мультикод_.404",
+      "timestamp": "2026-12-07T09:05:26.663360",
+      "user": "unknown_user"
+    },
+    {
+      "action": "remove_from_included",
+      "project_name": "Гротекс",
+      "wave_name": "Гротекс_МП_06.2026 (02 волна)_Сообщение",
+      "project_code": "Мультикод_.404",
+      "timestamp": "2026-12-07T09:05:26.663472",
+      "user": "unknown_user"
     }
   ],
-  "last_updated": "2026-12-03T09:23:10.475179",
+  "last_updated": "2026-12-07T09:05:26.663483",
   "version": "1.0"
 }
