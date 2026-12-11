@@ -3473,6 +3473,51 @@
       "fio_om": "",
       "added_at": "2026-12-07T09:39:58.426129",
       "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Avito",
+      "wave_name": "2026.12_Avito",
+      "project_code": "RU01.086.02.1114SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-11T10:37:15.764434",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Avito",
+      "wave_name": "2026.11_Avito_Лидогенерация",
+      "project_code": "RU00.086.02.052526",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-11T10:37:15.764676",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Avito",
+      "wave_name": "2026.12_Avito_Лидогенерация",
+      "project_code": "RU00.086.02.052526",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-11T10:37:15.764811",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Avito Почта РФ",
+      "wave_name": "2026.11_Avito Почта РФ",
+      "project_code": "RU00.086.02.1341SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-11T10:37:15.764928",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "ОхотАктив",
+      "wave_name": "2026.12_ОхотАктив",
+      "project_code": "RU00.337.02.0100SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-11T10:37:15.765068",
+      "added_by": "unknown_user"
     }
   ],
   "included_projects": [],
@@ -7076,8 +7121,48 @@
       "project_code": "",
       "timestamp": "2026-12-07T09:39:58.426174",
       "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Avito",
+      "wave_name": "2026.12_Avito",
+      "project_code": "RU01.086.02.1114SVZ26",
+      "timestamp": "2026-12-11T10:37:15.764554",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Avito",
+      "wave_name": "2026.11_Avito_Лидогенерация",
+      "project_code": "RU00.086.02.052526",
+      "timestamp": "2026-12-11T10:37:15.764732",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Avito",
+      "wave_name": "2026.12_Avito_Лидогенерация",
+      "project_code": "RU00.086.02.052526",
+      "timestamp": "2026-12-11T10:37:15.764859",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Avito Почта РФ",
+      "wave_name": "2026.11_Avito Почта РФ",
+      "project_code": "RU00.086.02.1341SVZ26",
+      "timestamp": "2026-12-11T10:37:15.764974",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "ОхотАктив",
+      "wave_name": "2026.12_ОхотАктив",
+      "project_code": "RU00.337.02.0100SVZ26",
+      "timestamp": "2026-12-11T10:37:15.765160",
+      "user": "unknown_user"
     }
   ],
-  "last_updated": "2026-12-07T09:39:58.426178",
+  "last_updated": "2026-12-11T10:37:15.765165",
   "version": "1.0"
 }
