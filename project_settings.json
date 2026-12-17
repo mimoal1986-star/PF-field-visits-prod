@@ -3563,6 +3563,42 @@
       "fio_om": "",
       "added_at": "2026-12-14T08:55:18.086517",
       "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Parametr РХ",
+      "wave_name": "2026.11-Ноябрь",
+      "project_code": "",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-17T08:43:37.337375",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Лукойл",
+      "wave_name": "Декабрь 2026",
+      "project_code": "RU00.177.05.03SVZ25",
+      "portal": "Оптима",
+      "fio_om": "",
+      "added_at": "2026-12-17T08:43:37.337749",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Лукойл",
+      "wave_name": "Декабрь 2026",
+      "project_code": "RU00.177.05.04SVZ25",
+      "portal": "Оптима",
+      "fio_om": "",
+      "added_at": "2026-12-17T08:43:37.338005",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Сыробогатов_Мерчандайзинг",
+      "wave_name": "2026.11_Мерчандайзинг Сыробогатов",
+      "project_code": "RU00.831.01.1434SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-17T08:43:37.338219",
+      "added_by": "unknown_user"
     }
   ],
   "included_projects": [],
@@ -7246,8 +7282,40 @@
       "project_code": "Мультикод_.306",
       "timestamp": "2026-12-14T08:55:18.086665",
       "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Parametr РХ",
+      "wave_name": "2026.11-Ноябрь",
+      "project_code": "",
+      "timestamp": "2026-12-17T08:43:37.337555",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Лукойл",
+      "wave_name": "Декабрь 2026",
+      "project_code": "RU00.177.05.03SVZ25",
+      "timestamp": "2026-12-17T08:43:37.337859",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Лукойл",
+      "wave_name": "Декабрь 2026",
+      "project_code": "RU00.177.05.04SVZ25",
+      "timestamp": "2026-12-17T08:43:37.338091",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Сыробогатов_Мерчандайзинг",
+      "wave_name": "2026.11_Мерчандайзинг Сыробогатов",
+      "project_code": "RU00.831.01.1434SVZ26",
+      "timestamp": "2026-12-17T08:43:37.338293",
+      "user": "unknown_user"
     }
   ],
-  "last_updated": "2026-12-14T08:55:18.086671",
+  "last_updated": "2026-12-17T08:43:37.338301",
   "version": "1.0"
 }
