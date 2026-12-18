@@ -3599,6 +3599,24 @@
       "fio_om": "",
       "added_at": "2026-12-17T08:43:37.338219",
       "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Лотереи Москвы",
+      "wave_name": "2026.12_Лотереи Москвы ТЗ",
+      "project_code": "RU00.175.01.1030SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-18T08:35:24.303352",
+      "added_by": "unknown_user"
+    },
+    {
+      "project_name": "Лотереи Москвы",
+      "wave_name": "Холостой Лотереи Москвы 2026",
+      "project_code": "RU00.175.01.1030SVZ26",
+      "portal": "CXWAY",
+      "fio_om": "",
+      "added_at": "2026-12-18T08:35:24.303691",
+      "added_by": "unknown_user"
     }
   ],
   "included_projects": [],
@@ -7314,8 +7332,24 @@
       "project_code": "RU00.831.01.1434SVZ26",
       "timestamp": "2026-12-17T08:43:37.338293",
       "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Лотереи Москвы",
+      "wave_name": "2026.12_Лотереи Москвы ТЗ",
+      "project_code": "RU00.175.01.1030SVZ26",
+      "timestamp": "2026-12-18T08:35:24.303519",
+      "user": "unknown_user"
+    },
+    {
+      "action": "add_to_excluded",
+      "project_name": "Лотереи Москвы",
+      "wave_name": "Холостой Лотереи Москвы 2026",
+      "project_code": "RU00.175.01.1030SVZ26",
+      "timestamp": "2026-12-18T08:35:24.303788",
+      "user": "unknown_user"
     }
   ],
-  "last_updated": "2026-12-17T08:43:37.338301",
+  "last_updated": "2026-12-18T08:35:24.303797",
   "version": "1.0"
 }
